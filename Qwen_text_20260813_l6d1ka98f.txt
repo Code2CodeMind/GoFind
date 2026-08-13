@@ -1,0 +1,30 @@
+You are an elite Senior Full-Stack Python Engineer and AI Systems Architect. Your task is to build a local, desktop-run "Website Opportunity Intelligence Engine". 
+
+PROJECT OVERVIEW:
+This is a lead-generation tool for web design agencies. The user inputs an industry and a geographic area (e.g., "Dentists in Texas"). The system discovers businesses, audits their websites using Playwright, analyzes the evidence using AI, and identifies high-value redesign opportunities.
+
+TECH STACK & ARCHITECTURE CONSTRAINTS:
+1. Backend: FastAPI (Python). Must support async operations and Server-Sent Events (SSE) for live UI updates.
+2. Frontend: Vanilla HTML/CSS/JS (No React/Vue build steps). Dark mode UI, clean dashboard layout with stats cards, a live log console, and a results data table.
+3. Automation: Playwright (Python) for headless browser scraping and evidence collection.
+4. Database: SQLite (via SQLAlchemy or asyncpg equivalent) to store run history and leads.
+5. Storage: Local `/data` directory for screenshots and JSON exports.
+6. AI Integration: OpenAI API (or compatible local LLM) for Skills 2 and 3.
+
+CORE WORKFLOW TO IMPLEMENT:
+1. User submits a search via the frontend (Industry, State/City, Max Results).
+2. Backend uses a search API (e.g., Serper, DuckDuckGo) to find business domains.
+3. Backend filters out directories (Yelp, YellowPages) to isolate actual business websites.
+4. Backend spins up an async worker pool. Each worker executes "Skill 1: Evidence Collector" (Playwright).
+5. Skill 1 outputs a standardized JSON evidence file.
+6. The JSON is passed to "Skill 2: Technical Analyst" and "Skill 3: Commercial Qualifier" (AI prompts).
+7. Results are saved to SQLite and streamed to the frontend via SSE.
+
+DEVELOPMENT INSTRUCTIONS:
+- Create a `requirements.txt` with fastapi, uvicorn, playwright, sqlalchemy, pydantic, and openai.
+- Structure the app as: `/backend` (API, DB, models), `/frontend` (static HTML/JS), `/agents` (skills logic), `/data` (sqlite & exports).
+- Implement robust error handling in Playwright (catch CAPTCHAs, timeouts, and 403s gracefully without crashing the worker pool).
+- The frontend must have a "Stop Run" button that cancels pending Playwright jobs.
+- Follow the exact schemas and logic defined in the attached specification documents (01_Architecture, 02_Skill_1, 03_Skills_2_and_3).
+
+Begin by scaffolding the directory structure, writing the `requirements.txt`, and creating the FastAPI main entry point and Pydantic models for the SQLite database. Wait for my approval before moving to the Playwright implementation.

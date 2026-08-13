@@ -1,0 +1,40 @@
+
+***
+
+### Document 4: `03_Skills_2_and_3_Analysts.md`
+*Save this in your `/agents` folder. This defines the AI reasoning logic.*
+
+```markdown
+# Skills 2 & 3: AI Analyst Specifications
+
+## 1. Overview
+Skills 2 and 3 are LLM prompts that consume the JSON output from Skill 1. They must be forced to output strict JSON. They evaluate the data using two distinct lenses: **Technical Deficit** and **Commercial Viability**.
+
+---
+
+## 2. Skill 2: Technical & UX Analyst (Redesign Need)
+
+### Objective
+Determine if the website has meaningful, structural problems that justify a redesign. Ignore minor cosmetic issues.
+
+### The Veto-Based Deficit Matrix
+The AI must calculate a "Redesign Need Score" (0 to 100). Start at 100 and deduct points based on severity.
+- **CRITICAL Issue (-40 pts):** Breaks core business function (e.g., mobile horizontal scroll, fatal JS errors on forms, LCP > 5.0s, missing viewport meta).
+- **MAJOR Issue (-15 pts):** Severe friction (e.g., LCP 3.0-4.9s, high Axe critical violations, massive page weight > 5MB).
+- **MODERATE Issue (-5 pts):** Noticeable debt (e.g., missing alt tags, moderate CLS, outdated copyright year).
+- **MINOR Issue (0 pts):** Typographical errors, slight padding issues. *The AI must ignore these.*
+
+### Hard Vetoes (Immediate Disqualification)
+If any of these are detected, `redesign_need_score` must be set to 0, and `veto_triggered` = true:
+1. Site is built on a modern managed builder (Webflow, Shopify Plus, Squarespace) indicating recent investment.
+2. Evidence shows the site was completely rebuilt in the last 12 months.
+
+### Output Schema
+```json
+{
+  "redesign_need_score": 45,
+  "veto_triggered": false,
+  "critical_issues": ["Mobile horizontal scroll detected", "Fatal JS error on contact form"],
+  "major_issues": ["LCP is 4.8 seconds", "Page weight is 6.2MB"],
+  "executive_summary": "The site suffers from severe mobile UX degradation and technical debt..."
+}

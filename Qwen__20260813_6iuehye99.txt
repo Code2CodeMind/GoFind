@@ -1,0 +1,76 @@
+
+***
+
+### Document 3: `02_Skill_1_Evidence_Collector.md`
+*Save this in your `/agents` folder. This defines the deterministic Python logic.*
+
+```markdown
+# Skill 1: Evidence Collector Specification
+
+## 1. Purpose
+Skill 1 is a **deterministic Python script** using Playwright. It contains ZERO AI inference. Its sole purpose is to open a website, handle bot-protection gracefully, and extract raw, factual evidence into a standardized JSON schema.
+
+## 2. Playwright Configuration
+- **Browser:** Chromium (Headless).
+- **Stealth:** Use `playwright-stealth` to bypass basic DataDome/Cloudflare bot checks.
+- **Timeouts:** Hard limit of 30 seconds per page load.
+- **Viewports:** Test Desktop (1440x900) and Mobile (390x844).
+- **Ad/Cookie Blocking:** Inject CSS to hide common cookie banners (`#onetrust-consent-sdk`, `.cc-window`) before taking screenshots or measuring layout shifts.
+
+## 3. Collection Steps
+1. **Network Interception:** Start HAR recording.
+2. **Navigation:** Go to URL. Wait for `networkidle`.
+3. **DOM Abstraction:** 
+   - Extract H1-H6 hierarchy.
+   - Count forms and check for `<label>` associations.
+   - Check for `viewport` meta tag.
+4. **Tech Stack Fingerprinting:** 
+   - Scan `window` globals (e.g., `window.shopify`, `window.__NEXT_DATA__`).
+   - Scan HTTP headers (`X-Powered-By`).
+   - Scan script `src` attributes for known CDNs.
+5. **Performance & Accessibility:**
+   - Inject and run `axe-core` to get WCAG violation counts.
+   - Use Chrome DevTools Protocol (CDP) to get Lighthouse metrics (LCP, CLS, TBT) or fallback to Navigation Timing API.
+6. **Freshness Signals:**
+   - Parse `<meta name="copyright">`.
+   - Look for dates in the footer text.
+   - Fetch `/sitemap.xml` and extract the newest `<lastmod>` date.
+7. **Screenshots:** Take one desktop above-the-fold, one mobile above-the-fold.
+8. **HAR Summary:** Parse the HAR file to calculate total page weight (MB), JS weight, and count 3rd-party requests.
+
+## 4. Output Schema (JSON)
+The collector must output exactly this structure to pass to the AI Analysts:
+
+```json
+{
+  "url": "https://example.com",
+  "status_code": 200,
+  "final_url": "https://www.example.com/",
+  "tech_stack": {
+    "cms": "WordPress",
+    "framework": "React",
+    "analytics": ["GA4", "Hotjar"]
+  },
+  "dom_metrics": {
+    "h1_count": 1,
+    "form_count": 2,
+    "has_viewport_meta": true,
+    "mobile_horizontal_scroll": false
+  },
+  "performance": {
+    "lcp_seconds": 4.2,
+    "cls_score": 0.15,
+    "total_page_weight_mb": 4.5,
+    "third_party_requests": 42
+  },
+  "accessibility": {
+    "axe_critical_violations": 3,
+    "axe_serious_violations": 12,
+    "images_missing_alt_pct": 15.0
+  },
+  "freshness": {
+    "copyright_year": "2019",
+    "sitemap_newest_date": "2023-11-02"
+  },
+  "errors": ["JS Console: TypeError on checkout script"]
+}
