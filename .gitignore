@@ -1,24 +1,30 @@
 ```
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment files
+.env
+.env.local
+*.env.*
+
+# Logs
+*.log
+
 # Dependencies
+node_modules/
+.venv/
+venv/
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
-.venv/
-venv/
-env/
-.env
-.env.local
-.env.*
 
-# Database
-data/leads.db
-
-# Temporary files
-temp_gstack
-*.tmp
-*.temp
-*.log
+# Build artifacts
+dist/
+build/
+*.egg-info/
 
 # Editors
 .vscode/
@@ -30,18 +36,12 @@ temp_gstack
 .DS_Store
 Thumbs.db
 
-# Build artifacts
-build/
-dist/
-*.egg-info/
+# Coverage
 .coverage
-htmlcov/
 coverage/
+htmlcov/
 
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
+# Testing
+.pytest_cache/
+.mypy_cache/
 ```
