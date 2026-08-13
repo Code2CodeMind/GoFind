@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Opportunity Intelligence Engine</title>
+    <style>
+        :root {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-card: #0f3460;
+            --text-primary: #eaeaea;
+            --text-secondary: #b8b8b8;
+            --accent: #e94560;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --error: #f44336;
+            --border: #2a2a4e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: var(--bg-secondary);
+            padding: 20px 0;
+            border-bottom: 2px solid var(--accent);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            text-align: center;
+            font-size: 2rem;
+            color: var(--accent);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .scan-form {
+            background: var(--bg-secondary);
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 2fr 2fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 5px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #d63d56;
+        }
+
+        .btn-danger {
+            background: var(--error);
+            color: white;
+        }
+
+        .btn-stop {
+            background: var(--warning);
+            color: black;
+        }
+
+        .console {
+            background: #000;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            height: 200px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            margin-bottom: 30px;
+        }
+
+        .console-line {
+            margin-bottom: 5px;
+            padding: 3px 0;
+        }
+
+        .console-line.info { color: #4fc3f7; }
+        .console-line.success { color: var(--success); }
+        .console-line.warning { color: var(--warning); }
+        .console-line.error { color: var(--error); }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .results-table th,
+        .results-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .results-table th {
+            background: var(--bg-card);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .results-table tr:hover {
+            background: var(--bg-card);
+        }
+
+        .score-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .score-high { background: rgba(76, 175, 80, 0.2); color: var(--success); }
+        .score-medium { background: rgba(255, 152, 0, 0.2); color: var(--warning); }
+        .score-low { background: rgba(244, 67, 54, 0.2); color: var(--error); }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-running { background: var(--warning); animation: pulse 1s infinite; }
+        .status-completed { background: var(--success); }
+        .status-failed { background: var(--error); }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid var(--border);
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>🎯 Website Opportunity Intelligence Engine</h1>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Stats Cards -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalRuns">0</div>
+                <div class="stat-label">Total Runs</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="activeRuns">0</div>
+                <div class="stat-label">Active Runs</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalLeads">0</div>
+                <div class="stat-label">Total Leads</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="highOppLeads">0</div>
+                <div class="stat-label">High Opportunity</div>
+            </div>
+        </div>
+
+        <!-- Scan Form -->
+        <div class="scan-form">
+            <h2 style="margin-bottom: 20px; color: var(--accent);">Start New Scan</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="industry">Industry/Business Type</label>
+                    <input type="text" id="industry" placeholder="e.g., Dentists, Restaurants, Plumbers">
+                </div>
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" placeholder="e.g., Texas, Miami FL, New York">
+                </div>
+                <div class="form-group">
+                    <label for="maxResults">Max Results</label>
+                    <input type="number" id="maxResults" value="20" min="1" max="100">
+                </div>
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button class="btn-primary" onclick="startScan()">🚀 Start Scan</button>
+                </div>
+            </div>
+            <div class="form-row" style="grid-template-columns: 1fr 1fr;">
+                <div class="form-group">
+                    <label for="searchProvider">Search Provider</label>
+                    <select id="searchProvider">
+                        <option value="duckduckgo">DuckDuckGo (Free)</option>
+                        <option value="serper">Serper API</option>
+                        <option value="google_custom">Google Custom Search</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="aiEnabled">AI Analysis</label>
+                    <select id="aiEnabled">
+                        <option value="true">Enabled (Skills 2 & 3)</option>
+                        <option value="false">Disabled (Rule-based only)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Console -->
+        <div class="console" id="console">
+            <div class="console-line info">System ready. Waiting for scan request...</div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <div>Processing websites...</div>
+        </div>
+
+        <!-- Results Table -->
+        <div id="resultsSection" class="hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2 style="color: var(--accent);">Results - Run #<span id="currentRunId"></span></h2>
+                <button class="btn-stop" onclick="stopScan()" id="stopBtn">⏹ Stop Scan</button>
+            </div>
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Business</th>
+                        <th>URL</th>
+                        <th>Redesign Score</th>
+                        <th>Commercial Score</th>
+                        <th>Issues</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let currentRunId = null;
+        let eventSource = null;
+
+        // Load dashboard stats on page load
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/dashboard/stats');
+                const stats = await response.json();
+                
+                document.getElementById('totalRuns').textContent = stats.total_runs || 0;
+                document.getElementById('activeRuns').textContent = stats.active_runs || 0;
+                document.getElementById('totalLeads').textContent = stats.total_leads || 0;
+                document.getElementById('highOppLeads').textContent = stats.high_opportunity_leads || 0;
+            } catch (error) {
+                logToConsole('Failed to load stats', 'error');
+            }
+        }
+
+        // Start a new scan
+        async function startScan() {
+            const industry = document.getElementById('industry').value;
+            const location = document.getElementById('location').value;
+            const maxResults = parseInt(document.getElementById('maxResults').value);
+            const searchProvider = document.getElementById('searchProvider').value;
+            const aiEnabled = document.getElementById('aiEnabled').value === 'true';
+
+            if (!industry || !location) {
+                alert('Please enter both industry and location');
+                return;
+            }
+
+            logToConsole(`Starting scan: ${industry} in ${location}...`, 'info');
+            document.getElementById('loading').style.display = 'block';
+
+            try {
+                const response = await fetch('/api/runs', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        industry,
+                        location,
+                        max_results: maxResults,
+                        search_provider: searchProvider,
+                        ai_enabled: aiEnabled
+                    })
+                });
+
+                const run = await response.json();
+                currentRunId = run.id;
+                
+                logToConsole(`Scan started! Run ID: ${run.id}`, 'success');
+                logToConsole(`Found ${run.leads_count} businesses to analyze`, 'info');
+                
+                document.getElementById('currentRunId').textContent = run.id;
+                document.getElementById('resultsSection').classList.remove('hidden');
+                document.getElementById('stopBtn').disabled = false;
+                
+                // Connect to SSE stream
+                connectSSE(run.id);
+                
+                // Load initial leads
+                loadLeads(run.id);
+                
+            } catch (error) {
+                logToConsole(`Error starting scan: ${error.message}`, 'error');
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        // Stop current scan
+        async function stopScan() {
+            if (!currentRunId) return;
+
+            try {
+                await fetch('/api/runs/stop', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ run_id: currentRunId })
+                });
+                
+                logToConsole('Scan stopped by user', 'warning');
+                document.getElementById('stopBtn').disabled = true;
+                
+            } catch (error) {
+                logToConsole(`Error stopping scan: ${error.message}`, 'error');
+            }
+        }
+
+        // Connect to Server-Sent Events
+        function connectSSE(runId) {
+            if (eventSource) {
+                eventSource.close();
+            }
+
+            eventSource = new EventSource(`/api/runs/${runId}/sse`);
+            
+            eventSource.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                
+                switch(data.event_type) {
+                    case 'progress':
+                        logToConsole(`Processing: ${data.data.url}`, 'info');
+                        break;
+                    case 'lead_found':
+                        logToConsole(`✓ Analyzed: ${data.data.business_name || data.data.url} (Score: ${data.data.redesign_score || 'N/A'})`, 'success');
+                        addLeadToTable(data.data);
+                        break;
+                    case 'error':
+                        logToConsole(`✗ Error: ${data.data.error}`, 'error');
+                        break;
+                    case 'complete':
+                        logToConsole(`Scan completed! Status: ${data.data.status}`, 'success');
+                        eventSource.close();
+                        document.getElementById('loading').style.display = 'none';
+                        document.getElementById('stopBtn').disabled = true;
+                        loadStats();
+                        break;
+                }
+            };
+
+            eventSource.onerror = () => {
+                logToConsole('Connection lost, reconnecting...', 'warning');
+                eventSource.close();
+                setTimeout(() => connectSSE(runId), 3000);
+            };
+        }
+
+        // Load leads for a run
+        async function loadLeads(runId) {
+            try {
+                const response = await fetch(`/api/runs/${runId}/leads`);
+                const leads = await response.json();
+                
+                const tbody = document.getElementById('resultsBody');
+                tbody.innerHTML = '';
+                
+                leads.forEach(lead => addLeadToTable(lead));
+                
+            } catch (error) {
+                console.error('Failed to load leads:', error);
+            }
+        }
+
+        // Add lead to results table
+        function addLeadToTable(lead) {
+            const tbody = document.getElementById('resultsBody');
+            const row = document.createElement('tr');
+            
+            const redesignScoreClass = getScoreClass(lead.redesign_need_score);
+            const commercialScoreClass = getScoreClass(lead.commercial_viability_score);
+            const totalIssues = (lead.critical_issues_count || 0) + (lead.major_issues_count || 0);
+            
+            row.innerHTML = `
+                <td><span class="status-indicator status-${lead.status}"></span>${lead.status}</td>
+                <td>${lead.business_name || 'Unknown'}</td>
+                <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis;">${lead.url}</td>
+                <td><span class="score-badge ${redesignScoreClass}">${lead.redesign_need_score ? Math.round(lead.redesign_need_score) : 'N/A'}</span></td>
+                <td><span class="score-badge ${commercialScoreClass}">${lead.commercial_viability_score ? Math.round(lead.commercial_viability_score) : 'N/A'}</span></td>
+                <td>${totalIssues > 0 ? `${totalIssues} issues` : '-'}</td>
+            `;
+            
+            tbody.appendChild(row);
+        }
+
+        // Get score badge class
+        function getScoreClass(score) {
+            if (score === null || score === undefined) return 'score-low';
+            if (score >= 65) return 'score-high';
+            if (score >= 45) return 'score-medium';
+            return 'score-low';
+        }
+
+        // Log to console
+        function logToConsole(message, type = 'info') {
+            const consoleEl = document.getElementById('console');
+            const line = document.createElement('div');
+            line.className = `console-line ${type}`;
+            
+            const timestamp = new Date().toLocaleTimeString();
+            line.textContent = `[${timestamp}] ${message}`;
+            
+            consoleEl.appendChild(line);
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+        }
+
+        // Initialize
+        loadStats();
+        setInterval(loadStats, 30000); // Refresh stats every 30 seconds
+    </script>
+</body>
+</html>
